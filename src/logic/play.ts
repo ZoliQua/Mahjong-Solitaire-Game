@@ -37,7 +37,8 @@ function occupancy(left: readonly Tile[]): Occupancy {
   return occ;
 }
 
-function freeTiles(s: PlayState): Tile[] {
+/** Tiles that can be taken now. */
+export function freeTiles(s: PlayState): Tile[] {
   const left = remaining(s);
   const occ = occupancy(left);
   return left.filter((t) => occ.isFree(t.slot));
