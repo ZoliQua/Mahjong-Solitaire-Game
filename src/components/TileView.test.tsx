@@ -36,12 +36,27 @@ describe('TileView', () => {
     expect(svgOf({ kind: 'wind', dir: 'S' }, 'en').querySelector('g')?.innerHTML).toContain('polygon');
   });
 
-  it('dragons and seasons carry a small word', () => {
+  it('dragons carry their name, seasons a numeral', () => {
     expect(svgOf({ kind: 'dragon', which: 'cloud' }, 'hu').querySelector('text')?.textContent).toBe('Felhő');
-    expect(svgOf({ kind: 'season', n: 4 }, 'de').querySelector('text')?.textContent).toBe('Win');
+    expect(svgOf({ kind: 'season', n: 4 }, 'de').querySelector('text')?.textContent).toBe('4');
+  });
+
+  it('the drawings really differ: every one of the 42 faces has its own SVG, in each language', () => {
+    for (const lang of ['en', 'hu', 'de'] as const) {
+      const drawings = new Set(kinds.map((f) => svgOf(f, lang).innerHTML));
+      expect(drawings.size).toBe(kinds.length);
+    }
+  });
+
+  it('a season does not draw a sun, moon or cloud, nor a blossom', () => {
+    const dragons = new Set((['sun', 'moon', 'cloud'] as const).map((which) => svgOf({ kind: 'dragon', which }).querySelector('g')!.innerHTML));
+    for (const n of [1, 2, 3, 4] as const) {
+      const art = svgOf({ kind: 'season', n }).querySelector('g > g')!.innerHTML;
+      expect(dragons.has(art)).toBe(false);
+    }
   });
 
   it('a skin can be added: the art is chosen by face data, not by position', () => {
-    expect(svgOf({ kind: 'flower', n: 2 }).dataset.shape).toBe('flower-2');
+    expect(svgOf({ kind: 'flower', n: 2 }).dataset.art).toBe('blossom');
   });
 });

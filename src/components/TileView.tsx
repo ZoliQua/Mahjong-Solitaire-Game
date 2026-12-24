@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Lang } from '../arcade';
-import type { Face, Rank, Suit } from '../logic/tiles';
-import { faceLabel, faceShape } from './faces';
+import type { Face, Rank, Suit, Wind } from '../logic/tiles';
+import { faceArt, faceLabel } from './faces';
 
 /**
  * The art of one tile face, an SVG drawn on a 30 x 39 grid. Everything is our own: round, bar and star pips for
@@ -64,32 +64,22 @@ const text = (props: { x: number; y: number; size: number; fill: string; childre
 
 const WIND_ANGLE = { N: 0, E: 90, S: 180, W: 270 } as const;
 
-function Glyph({ face }: { face: Face }): ReactNode {
-  switch (face.kind) {
-    case 'wind': {
-      const c = ACCENT.wind;
+function Glyph({ art, dir }: { art: string; dir?: Wind }): ReactNode {
+  switch (art) {
+    case 'sun': {
+      const c = ACCENT.sun;
       return (
-        <g transform={`translate(15 29) rotate(${WIND_ANGLE[face.dir]})`}>
-          <circle r={5.6} fill="none" stroke={c} strokeWidth={1} />
-          <polygon points="0,-4 2.4,2.6 0,1.2 -2.4,2.6" fill={c} />
+        <g transform="translate(15 14)">
+          <circle r={3.6} fill={c} />
+          {Array.from({ length: 8 }, (_, i) => (
+            <line key={i} x1={0} y1={-5.6} x2={0} y2={-8} stroke={c} strokeWidth={1.5} strokeLinecap="round" transform={`rotate(${i * 45})`} />
+          ))}
         </g>
       );
     }
-    case 'dragon': {
-      if (face.which === 'sun') {
-        const c = ACCENT.sun;
-        return (
-          <g transform="translate(15 14)">
-            <circle r={3.6} fill={c} />
-            {Array.from({ length: 8 }, (_, i) => (
-              <line key={i} x1={0} y1={-5.6} x2={0} y2={-8} stroke={c} strokeWidth={1.5} strokeLinecap="round" transform={`rotate(${i * 45})`} />
-            ))}
-          </g>
-        );
-      }
-      if (face.which === 'moon') {
-        return <path d="M18.2 6.4 A8 8 0 1 0 22.4 18.4 A6.4 6.4 0 0 1 18.2 6.4 Z" fill={ACCENT.moon} />;
-      }
+    case 'moon':
+      return <path d="M18.2 6.4 A8 8 0 1 0 22.4 18.4 A6.4 6.4 0 0 1 18.2 6.4 Z" fill={ACCENT.moon} />;
+    case 'cloud':
       return (
         <g fill={ACCENT.cloud}>
           <circle cx={10.5} cy={15.5} r={3.8} />
@@ -98,8 +88,7 @@ function Glyph({ face }: { face: Face }): ReactNode {
           <rect x={10.5} y={15} width={10} height={4.3} />
         </g>
       );
-    }
-    case 'flower': {
+    case 'blossom': {
       const c = ACCENT.flower;
       return (
         <g transform="translate(15 13)">
@@ -110,43 +99,39 @@ function Glyph({ face }: { face: Face }): ReactNode {
         </g>
       );
     }
-    case 'season': {
+    case 'sprout': {
       const c = ACCENT.season;
-      if (face.n === 1) {
-        // Spring: a sprout.
-        return (
-          <g stroke={c} fill={c} strokeLinecap="round">
-            <line x1={15} y1={22} x2={15} y2={12} strokeWidth={1.4} />
-            <ellipse cx={10.8} cy={11.5} rx={4.4} ry={2.2} transform="rotate(-30 10.8 11.5)" stroke="none" />
-            <ellipse cx={19.2} cy={9.5} rx={4.4} ry={2.2} transform="rotate(30 19.2 9.5)" stroke="none" />
-          </g>
-        );
-      }
-      if (face.n === 2) {
-        // Summer: a half sun over the horizon.
-        return (
-          <g stroke={c} fill={c} strokeLinecap="round">
-            <path d="M8.5 19.5 A6.5 6.5 0 0 1 21.5 19.5 Z" stroke="none" />
-            <line x1={5} y1={21.5} x2={25} y2={21.5} strokeWidth={1.4} />
-            {[-60, -30, 0, 30, 60].map((a) => (
-              <line key={a} x1={0} y1={-9} x2={0} y2={-11.6} strokeWidth={1.3} transform={`translate(15 19.5) rotate(${a})`} />
-            ))}
-          </g>
-        );
-      }
-      if (face.n === 3) {
-        // Autumn: a leaf with a vein.
-        return (
-          <g>
-            <path d="M15 5.5 C22.5 9.5 22.5 17.5 15 21 C7.5 17.5 7.5 9.5 15 5.5 Z" fill={c} />
-            <line x1={15} y1={8} x2={15} y2={23} stroke="#fbf6e6" strokeWidth={0.9} />
-            <line x1={15} y1={21} x2={15} y2={24} stroke={c} strokeWidth={1.4} strokeLinecap="round" />
-          </g>
-        );
-      }
-      // Winter: a snowflake.
       return (
-        <g stroke={c} strokeWidth={1.3} strokeLinecap="round" transform="translate(15 14)">
+        <g stroke={c} fill={c} strokeLinecap="round">
+          <line x1={15} y1={23} x2={15} y2={12} strokeWidth={1.4} />
+          <ellipse cx={10.8} cy={12.5} rx={4.4} ry={2.2} transform="rotate(-30 10.8 12.5)" stroke="none" />
+          <ellipse cx={19.2} cy={10.5} rx={4.4} ry={2.2} transform="rotate(30 19.2 10.5)" stroke="none" />
+        </g>
+      );
+    }
+    case 'wave': {
+      // Summer: three waves.
+      return (
+        <g fill="none" stroke={ACCENT.season} strokeWidth={1.7} strokeLinecap="round">
+          {[8, 14, 20].map((y) => (
+            <path key={y} d={`M5 ${y} q2.5 -3.4 5 0 t5 0 t5 0 t5 0`} />
+          ))}
+        </g>
+      );
+    }
+    case 'leaf': {
+      const c = ACCENT.season;
+      return (
+        <g>
+          <path d="M15 5.5 C22.5 9.5 22.5 17.5 15 21 C7.5 17.5 7.5 9.5 15 5.5 Z" fill={c} />
+          <line x1={15} y1={8} x2={15} y2={23} stroke="#fbf6e6" strokeWidth={0.9} />
+          <line x1={15} y1={21} x2={15} y2={24} stroke={c} strokeWidth={1.4} strokeLinecap="round" />
+        </g>
+      );
+    }
+    case 'snowflake':
+      return (
+        <g stroke={ACCENT.season} strokeWidth={1.3} strokeLinecap="round" transform="translate(15 14)">
           {[0, 60, 120].map((a) => (
             <g key={a} transform={`rotate(${a})`}>
               <line x1={0} y1={-8} x2={0} y2={8} />
@@ -158,9 +143,14 @@ function Glyph({ face }: { face: Face }): ReactNode {
           ))}
         </g>
       );
-    }
     default:
-      return null;
+      // A compass: a circle with an arrow pointing the way of the wind.
+      return dir ? (
+        <g transform={`translate(15 29) rotate(${WIND_ANGLE[dir]})`}>
+          <circle r={5.6} fill="none" stroke={ACCENT.wind} strokeWidth={1} />
+          <polygon points="0,-4 2.4,2.6 0,1.2 -2.4,2.6" fill={ACCENT.wind} />
+        </g>
+      ) : null;
   }
 }
 
@@ -184,20 +174,20 @@ export function TileView({ face, lang, className }: TileViewProps) {
     body = (
       <>
         {text({ x: 15, y: 16.5, size: label.length > 1 ? 12.5 : 15.5, fill: ACCENT.wind, children: label })}
-        <Glyph face={face} />
+        <Glyph art={faceArt(face)} dir={face.dir} />
       </>
     );
   } else {
     const accent = face.kind === 'dragon' ? ACCENT[face.which] : face.kind === 'flower' ? ACCENT.flower : ACCENT.season;
     body = (
       <>
-        <Glyph face={face} />
-        {text({ x: 15, y: 35, size: face.kind === 'flower' ? 11 : 7.6, fill: accent, children: label })}
+        <Glyph art={faceArt(face)} />
+        {text({ x: 15, y: 35, size: face.kind === 'dragon' ? 7.6 : 11, fill: accent, children: label })}
       </>
     );
   }
   return (
-    <svg className={className} viewBox="0 0 30 39" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" data-shape={faceShape(face)}>
+    <svg className={className} viewBox="0 0 30 39" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" data-art={faceArt(face)}>
       <g color={INK}>{body}</g>
     </svg>
   );

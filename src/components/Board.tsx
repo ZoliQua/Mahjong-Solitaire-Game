@@ -7,8 +7,8 @@ import styles from '../MahjongGame.module.css';
 import { TileView } from './TileView';
 
 /** How far each layer sits up and to the left of the one below, and how deep the tile edge is, in half-tile units. */
-const LAYER_SHIFT = 0.14;
-const EDGE = 0.14;
+const LAYER_SHIFT = 0.36;
+const EDGE = 0.26;
 /** A tile is drawn this many times as tall as it is wide. */
 const TILE_ASPECT = 1.3;
 /** The board never grows past this tile width in px, so a big screen does not blow the tiles up. */

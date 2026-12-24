@@ -2,7 +2,7 @@ import type { Lang } from '../arcade';
 import type { Dragon, Face, Wind } from '../logic/tiles';
 
 /**
- * What a tile face shows, as plain data: the glyph (`faceShape`), the short printed label (`faceLabel`) and the
+ * What a tile face shows, as plain data: the glyph (`faceArt`), the short printed label (`faceLabel`) and the
  * spoken name (`faceName`). No two faces share a (shape, label) pair, so a face never depends on colour alone;
  * tint is added on top by the tile view. A different face set (a skin) only has to supply these three functions.
  */
@@ -43,30 +43,29 @@ const SEASON_NAME: Text3[] = [
   { en: 'Winter', hu: 'Tél', de: 'Winter' },
 ];
 
-const SEASON_SHORT: Text3[] = [
-  { en: 'Spr', hu: 'Tav', de: 'Frü' },
-  { en: 'Sum', hu: 'Nyá', de: 'Som' },
-  { en: 'Aut', hu: 'Ősz', de: 'Her' },
-  { en: 'Win', hu: 'Tél', de: 'Win' },
-];
-
 const FLOWER_NAME: Text3 = { en: 'Flower', hu: 'Virág', de: 'Blume' };
 
-/** Which glyph a face is drawn with. Suits share one glyph per suit; the numeral tells the ranks apart. */
-export function faceShape(face: Face): string {
+/**
+ * The art a face is drawn with: the key of the glyph actually on the tile. A suit rank has its own key (its pip
+ * pattern); flowers share one blossom and seasons have four plant / weather glyphs that never reuse a dragon motif.
+ * The tile view draws by this key, so two faces never look alike for lack of a different key.
+ */
+export function faceArt(face: Face): string {
   switch (face.kind) {
     case 'suit':
-      return face.suit;
+      return `${face.suit}-${face.rank}`;
     case 'wind':
-      return `wind-${face.dir}`;
+      return `compass-${face.dir}`;
     case 'dragon':
-      return `dragon-${face.which}`;
+      return face.which;
     case 'flower':
-      return `flower-${face.n}`;
+      return 'blossom';
     case 'season':
-      return `season-${face.n}`;
+      return SEASON_ART[face.n - 1]!;
   }
 }
+
+const SEASON_ART = ['sprout', 'wave', 'leaf', 'snowflake'];
 
 /** The short text printed on the tile: a numeral, a compass letter or a small word. */
 export function faceLabel(face: Face, lang: Lang): string {
@@ -80,7 +79,7 @@ export function faceLabel(face: Face, lang: Lang): string {
     case 'flower':
       return String(face.n);
     case 'season':
-      return SEASON_SHORT[face.n - 1]![lang];
+      return String(face.n);
   }
 }
 

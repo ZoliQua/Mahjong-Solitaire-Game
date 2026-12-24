@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyLang, loadSession, readJSON } from './arcade';
 import { BEST_KEY } from './logic/best';
@@ -45,6 +45,20 @@ describe('Mahjong game', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(stats()).toMatch(/Playing/);
     expect(tiles()).toBe(144);
+  });
+
+  it('the stat that counts free matching pairs is called Moves, not Pairs', () => {
+    render(<MahjongGame />);
+    expect(stats()).toMatch(/Moves\s*\d+/);
+    expect(stats()).not.toMatch(/Pairs/);
+    cleanup();
+    applyLang('hu', { silent: true });
+    render(<MahjongGame />);
+    expect(stats()).toMatch(/Lépések/);
+    cleanup();
+    applyLang('de', { silent: true });
+    render(<MahjongGame />);
+    expect(stats()).toMatch(/Züge/);
   });
 
   it('embedded hides the title', () => {

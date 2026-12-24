@@ -170,13 +170,32 @@
   cursor: pointer;
 }
 
+/* Every layer above the floor casts a shadow on the one below, and its faces are a little lighter. */
+.tile:not([data-z='0']) .edge {
+  box-shadow: 3px 4px 6px rgba(0, 0, 0, 0.55);
+}
+
+.tile[data-z='0'] .face {
+  background: #efe7cc;
+}
+.tile[data-z='1'] .face {
+  background: #f6efd8;
+}
+.tile[data-z='2'] .face {
+  background: #fbf6e6;
+}
+.tile[data-z='3'] .face,
+.tile[data-z='4'] .face {
+  background: #fffcf0;
+}
+
 /* The darker side of the tile: it sits below and to the right of the face. */
 .edge {
   position: absolute;
-  inset: 7% -7% -7% 7%;
-  border: 1px solid #5f4f2e;
+  inset: 13% -13% -13% 13%;
+  border: 1px solid #4a3d22;
   border-radius: 14%;
-  background: #a58f5f;
+  background: #8f7a4c;
   box-sizing: border-box;
 }
 
