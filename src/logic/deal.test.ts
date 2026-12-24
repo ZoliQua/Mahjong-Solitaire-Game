@@ -109,7 +109,8 @@ describe('findSolution', () => {
   });
 
   it('finds the only order in a chain (middle tile must wait)', () => {
-    // A B C in a row; B is blocked both sides until A or C leaves. A and C match, B and D (above C...) keep simple:
+    // Four tiles in a row (x = 0, 2, 4, 8): N E N E. The two N and the two E match, but E at x = 2 is blocked on
+    // both sides until the N beside it goes, so the N pair has to go first.
     const tiles = [t(0, 0, 0, 0, wind('N')), t(1, 2, 0, 0, wind('E')), t(2, 4, 0, 0, wind('N')), t(3, 8, 0, 0, wind('E'))];
     const sol = findSolution(tiles);
     expect(sol).not.toBeNull();
