@@ -23,3 +23,35 @@ export function slotIsFree(others: readonly Slot[], s: Slot): boolean {
   }
   return !(left && right);
 }
+
+const KEY_OFF = 4;
+const KEY_SPAN = 4096;
+const keyOf = (x: number, y: number, z: number): number =>
+  ((z + KEY_OFF) * KEY_SPAN + (y + KEY_OFF)) * KEY_SPAN + (x + KEY_OFF);
+
+/** Occupied slots with O(1) freeness checks; used by the dealer and the solver. */
+export class Occupancy {
+  private readonly set = new Set<number>();
+  add(s: Slot): void {
+    this.set.add(keyOf(s.x, s.y, s.z));
+  }
+  remove(s: Slot): void {
+    this.set.delete(keyOf(s.x, s.y, s.z));
+  }
+  has(x: number, y: number, z: number): boolean {
+    return this.set.has(keyOf(x, y, z));
+  }
+  /** Same rule as `isFree`. Slots lie on whole half-tile units, so neighbours sit at exact offsets. */
+  isFree(s: Slot): boolean {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) if (this.has(s.x + dx, s.y + dy, s.z + 1)) return false;
+    }
+    let left = false;
+    let right = false;
+    for (let dy = -1; dy <= 1 && !(left && right); dy++) {
+      if (this.has(s.x - 2, s.y + dy, s.z)) left = true;
+      if (this.has(s.x + 2, s.y + dy, s.z)) right = true;
+    }
+    return !(left && right);
+  }
+}
