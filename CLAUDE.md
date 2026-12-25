@@ -8,7 +8,7 @@
 * **Package manager**: npm. **Node**: >=20.
 * **Scripts**: `dev`, `build` (`tsc -b && vite build`), `typecheck`, `lint`, `test` (Vitest, jsdom), `check` (lint → typecheck → test → build, same as CI).
 * **Engine** (`src/logic/`, pure, no React): `tiles.ts` (`Face`, `FULL_SET` of 144, `matches`), `layouts.ts` (five layouts in half-tile slots), `board.ts` (`Tile`, `isFree`), `deal.ts` (`deal`, `dealWithOrder`, `redeal`, `findSolution`: reverse-play deals are solvable by construction), `rng.ts`.
-* **UI**: `MahjongGame.tsx` (stub until the UI task).
+* **UI**: `MahjongGame.tsx` (board, setup, aids, save/resume), `components/` (`Board`, `TileView` SVG art, `faces.ts` data-driven shape / label / name per skin, classic and dental), `rules.tsx` (Rules dialog and the free / blocked diagram), `demo/MahjongDemo.tsx` (attract mode on `bridge`).
 * **Languages**: en / hu / de through the kit's `useMessages`; dental mode via `useDental()`. Never colour-only meaning.
 * **Communication**: respond to the user in **Hungarian** in chat, even though this file and the codebase are in English.
 

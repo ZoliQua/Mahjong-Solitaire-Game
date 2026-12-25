@@ -293,3 +293,17 @@
     padding: 6px 4px 8px;
   }
 }
+
+/* Dental mode: a clinic-blue felt; the faces change shape too (teeth and instruments), so this is only a skin. */
+.boardWrap[data-dental='true'] {
+  border-color: #2a6470;
+  background: #3d8a96;
+}
+
+/* ── Landing-page demo ──────────────────────────────────────── */
+/* The portal card is 16 : 10: the demo is a size container and the board is fitted to it. */
+.demo {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}

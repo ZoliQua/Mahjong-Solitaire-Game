@@ -1,9 +1,9 @@
 /** The most one game can pay. */
 export const MAX_SCORE = 3000;
 
-const PAIR_POINTS = 10;
-const CLEAR_POINTS_PER_TILE = 5;
-const TIME_POINTS_PER_TILE = 10;
+export const PAIR_POINTS = 10;
+export const CLEAR_POINTS_PER_TILE = 5;
+export const TIME_POINTS_PER_TILE = 10;
 const HINT_COST = 30;
 const SHUFFLE_COST = 100;
 

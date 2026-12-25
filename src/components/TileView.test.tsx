@@ -4,7 +4,7 @@ import { FULL_SET, faceId } from '../logic/tiles';
 import { TileView } from './TileView';
 
 const kinds = [...new Map(FULL_SET.map((f) => [faceId(f), f])).values()];
-const svgOf = (face: Parameters<typeof TileView>[0]['face'], lang: 'en' | 'hu' | 'de' = 'en') => render(<TileView face={face} lang={lang} />).container.querySelector('svg')!;
+const svgOf = (face: Parameters<typeof TileView>[0]['face'], lang: 'en' | 'hu' | 'de' = 'en', dental = false) => render(<TileView face={face} lang={lang} dental={dental} />).container.querySelector('svg')!;
 
 describe('TileView', () => {
   it('draws every one of the 42 faces', () => {
@@ -58,5 +58,37 @@ describe('TileView', () => {
 
   it('a skin can be added: the art is chosen by face data, not by position', () => {
     expect(svgOf({ kind: 'flower', n: 2 }).dataset.art).toBe('blossom');
+  });
+
+  describe('dental skin', () => {
+    it('draws every one of the 42 faces, each with its own SVG in every language', () => {
+      for (const lang of ['en', 'hu', 'de'] as const) {
+        const drawings = new Set(kinds.map((f) => svgOf(f, lang, true).innerHTML));
+        expect(drawings.size).toBe(kinds.length);
+      }
+    });
+
+    it('suit pips are teeth of three shapes with the numeral, and the count follows the rank', () => {
+      const shapes = (['circles', 'bars', 'stars'] as const).map((suit) => {
+        const svg = svgOf({ kind: 'suit', suit, rank: 5 }, 'en', true);
+        expect(svg.dataset.art).toBe(`${{ circles: 'incisor', bars: 'molar', stars: 'canine' }[suit]}-5`);
+        expect(svg.querySelector('text')?.textContent).toBe('5');
+        const teeth = svg.querySelectorAll('path[data-tooth]');
+        expect(teeth).toHaveLength(5);
+        return teeth[0]!.getAttribute('d');
+      });
+      expect(new Set(shapes).size).toBe(3);
+      expect(svgOf({ kind: 'suit', suit: 'bars', rank: 9 }, 'en', true).querySelectorAll('path[data-tooth]')).toHaveLength(9);
+    });
+
+    it('no circles, bars or stars from the classic skin remain on a tooth suit', () => {
+      const svg = svgOf({ kind: 'suit', suit: 'circles', rank: 3 }, 'en', true);
+      expect(svg.querySelectorAll('circle, polygon, rect')).toHaveLength(0);
+    });
+
+    it('winds and dragons print the instrument name', () => {
+      expect(svgOf({ kind: 'wind', dir: 'N' }, 'hu', true).querySelector('text')?.textContent).toBe('Tükör');
+      expect(svgOf({ kind: 'dragon', which: 'moon' }, 'de', true).querySelector('text')?.textContent).toBe('Krone');
+    });
   });
 });

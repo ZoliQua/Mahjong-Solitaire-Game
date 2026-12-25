@@ -33,6 +33,10 @@ export type BoardProps = {
   /** Tiles are blurred (paused). */
   hidden: boolean;
   lang: Lang;
+  /** Draw the dental faces. */
+  dental?: boolean;
+  /** Plain, inert tiles (the landing-page demo): no buttons, sized to fit its container. */
+  inert?: boolean;
   label: string;
   /** Accessible name of a tile: face and state. */
   describe: (tile: Tile, flags: TileFlags) => string;
@@ -85,21 +89,34 @@ function BoardView(p: BoardProps) {
     if (id !== null && p.interactive) p.onPick(id);
   };
 
+  const ratio = geo.width / (geo.height * TILE_ASPECT);
   const style: CSSProperties = {
     aspectRatio: `${geo.width} / ${geo.height * TILE_ASPECT}`,
     maxWidth: `${(geo.width / 2) * MAX_TILE_PX}px`,
+    ...(p.inert ? { width: `min(94cqw, ${(90 * ratio).toFixed(3)}cqh)`, maxWidth: 'none' } : null),
   };
 
   return (
-    <div ref={rootRef} className={styles.board} style={style} role="group" aria-label={p.label} data-testid="mahjong-board" data-hidden={p.hidden || undefined} onClick={onClick}>
+    <div
+      ref={rootRef}
+      className={styles.board}
+      style={style}
+      role={p.inert ? undefined : 'group'}
+      aria-label={p.inert ? undefined : p.label}
+      data-testid="mahjong-board"
+      data-dental={p.dental ? 'true' : 'false'}
+      data-hidden={p.hidden || undefined}
+      onClick={p.inert ? undefined : onClick}
+    >
       {ordered.map((t) => {
         const flags: TileFlags = { free: p.free.has(t.id), selected: p.selected === t.id, hint: p.hint.has(t.id) };
         const left = ((t.slot.x - t.slot.z * LAYER_SHIFT + geo.maxZ * LAYER_SHIFT) / geo.width) * 100;
         const top = ((t.slot.y - t.slot.z * LAYER_SHIFT + geo.maxZ * LAYER_SHIFT) / geo.height) * 100;
+        const Tag = p.inert ? 'span' : 'button';
         return (
-          <button
+          <Tag
             key={t.id}
-            type="button"
+            {...(p.inert ? null : { type: 'button' as const })}
             className={styles.tile}
             style={{ left: `${left}%`, top: `${top}%`, width: `${(2 / geo.width) * 100}%`, height: `${(2 / geo.height) * 100}%` }}
             data-tile={t.id}
@@ -109,16 +126,20 @@ function BoardView(p: BoardProps) {
             data-selected={flags.selected || undefined}
             data-hint={flags.hint || undefined}
             data-outline={(p.showFree && flags.free) || undefined}
-            tabIndex={t.id === p.cursor && p.interactive ? 0 : -1}
-            aria-disabled={!flags.free || undefined}
-            aria-pressed={flags.selected}
-            aria-label={p.describe(t, flags)}
+            {...(p.inert
+              ? null
+              : {
+                  tabIndex: t.id === p.cursor && p.interactive ? 0 : -1,
+                  'aria-disabled': !flags.free || undefined,
+                  'aria-pressed': flags.selected,
+                  'aria-label': p.describe(t, flags),
+                })}
           >
             <span className={styles.edge} aria-hidden="true" />
             <span className={styles.face}>
-              <TileView face={t.face} lang={p.lang} className={styles.art} />
+              <TileView face={t.face} lang={p.lang} dental={p.dental} className={styles.art} />
             </span>
-          </button>
+          </Tag>
         );
       })}
     </div>

@@ -11,11 +11,13 @@ import {
   isKey,
   KeyHelp,
   readJSON,
+  RulesButton,
   SaveBadge,
   shouldIgnoreKey,
   StatPanel,
   TouchHelp,
   useArcadeRun,
+  useDental,
   useImmersive,
   useKitMessages,
   useLang,
@@ -29,6 +31,7 @@ import {
   type OverlayAction,
 } from './arcade';
 import { Board, type TileFlags } from './components/Board';
+import { DentalToggle } from './components/DentalToggle';
 import { faceName } from './components/faces';
 import { Setup } from './components/Setup';
 import { LAYOUT_KEY, MESSAGES } from './i18n';
@@ -38,6 +41,7 @@ import { layoutById, LAYOUTS, type LayoutId } from './logic/layouts';
 import { cleared, freeTiles, hint, movesLeft, newPlay, remaining, select, shuffle, undo, withHint, type PlayState } from './logic/play';
 import { COSTS, mahjongScore, MAX_SCORE } from './logic/scoring';
 import { fromSession, isMahjongSession, SESSION_SCHEMA, toSession, type MahjongSession } from './logic/session';
+import { useRulesSections } from './rules';
 import styles from './MahjongGame.module.css';
 
 const GAME = 'mahjong' as const;
@@ -113,6 +117,8 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
   const k = useKitMessages();
   const [lang] = useLang();
   const num = useCallback((n: number) => formatNumber(n, lang), [lang]);
+  const [dental] = useDental();
+  const rulesSections = useRulesSections();
 
   const restoredEnv = useRestoredSession<MahjongSession>(GAME, SESSION_SCHEMA, isMahjongSession);
   // A finished game is never resumed: it has already been recorded.
@@ -423,19 +429,24 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Opening the rules pauses a live game; closing them leaves it paused.
+  const onRulesOpen = useCallback((open: boolean) => {
+    if (open) setPhase((p) => (p === 'live' ? 'paused' : p));
+  }, []);
+
   // ── View ───────────────────────────────────────────────────
   const describe = useCallback(
     (tile: { face: PlayState['tiles'][number]['face'] }, f: TileFlags) => {
       const state = [f.free ? t('tileFree') : t('tileBlocked'), f.selected && t('tileSelected'), f.hint && t('tileHint')].filter(Boolean).join(', ');
-      return t('tileLabel', { face: faceName(tile.face, lang), state });
+      return t('tileLabel', { face: faceName(tile.face, lang, dental), state });
     },
-    [t, lang],
+    [t, lang, dental],
   );
 
   const best = Math.max(bestMap[play.layoutId], over ? score : 0);
   const hintIds = useMemo(() => (hintPair ? new Set<number>(hintPair) : NONE), [hintPair]);
   const hintText = hintPair
-    ? t('hintShown', { a: faceName(play.tiles[hintPair[0]]!.face, lang), b: faceName(play.tiles[hintPair[1]]!.face, lang) })
+    ? t('hintShown', { a: faceName(play.tiles[hintPair[0]]!.face, lang, dental), b: faceName(play.tiles[hintPair[1]]!.face, lang, dental) })
     : '';
 
   const rankText = t(newBest ? 'resultRankedBest' : 'resultRanked', { score: num(score), best: num(best) });
@@ -526,7 +537,7 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
 
       <div className={styles.layout}>
         <div className={styles.boardCol}>
-          <div className={`arc-game__board arc-board-tap ${styles.boardWrap}`} data-testid="mahjong-frame">
+          <div className={`arc-game__board arc-board-tap ${styles.boardWrap}`} data-testid="mahjong-frame" data-dental={dental ? 'true' : 'false'}>
             <Board
               layoutId={play.layoutId}
               tiles={left}
@@ -539,6 +550,7 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
               interactive={interactive}
               hidden={phase === 'paused' && !over}
               lang={lang}
+              dental={dental}
               label={t('boardLabel', { layout: layoutName, tiles: num(left.length) })}
               describe={describe}
               onPick={pickTile}
@@ -590,6 +602,7 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
               <button type="button" className="arc-btn" onClick={doShuffle} disabled={!interactive || left.length < 2}>
                 {t('shuffleButton', { n: COSTS.shuffle })}
               </button>
+              <RulesButton sections={rulesSections} gameId={GAME} onOpenChange={onRulesOpen} hotkey={false} />
               <FinishButton score={score} visible={inProgress} onFinish={finishEarly} onOpenChange={setFinishOpen} />
               <FullscreenButton immersive={immersive} />
             </div>
@@ -601,6 +614,7 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
           <section className="arc-panel">
             <h2 className="arc-panel__title">{t('panelLayout')}</h2>
             <Setup layout={play.layoutId} onChange={changeLayout} />
+            {dental && <p className={styles.note}>{t('noteDental')}</p>}
             <p className={styles.note}>{t('noteScore', { par: formatClock(layout.par), hint: COSTS.hint, shuffle: COSTS.shuffle, max: num(MAX_SCORE) })}</p>
           </section>
 
@@ -614,6 +628,13 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
                   <small style={{ display: 'block', opacity: 0.7, fontSize: 11 }}>{t('showFreeDesc')}</small>
                 </span>
               </label>
+            </div>
+          </section>
+
+          <section className="arc-panel">
+            <h2 className="arc-panel__title">{t('panelSettings')}</h2>
+            <div className={styles.settings}>
+              <DentalToggle />
             </div>
           </section>
 

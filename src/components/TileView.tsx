@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Lang } from '../arcade';
+import { GoldCrown, Germ, SmileTooth, Toothbrush, type Lang } from '../arcade';
 import type { Face, Rank, Suit, Wind } from '../logic/tiles';
 import { faceArt, faceLabel } from './faces';
 
@@ -56,6 +56,31 @@ function Pip({ suit, cx, cy }: { suit: Suit; cx: number; cy: number }): ReactNod
   return <polygon points={star(cx, cy, 3.3, 1.4)} fill={c} />;
 }
 
+/** Tooth outlines on a 100 x 100 box (the pip is scaled and centred): a rooted incisor, a wide molar, a pointed canine. */
+const TOOTH_PATH = {
+  incisor:
+    'M30 14c-9 0-16 7-16 17 0 7 2 12 4 18 2 5 4 13 5 22 1 8 4 13 8 13 4 0 6-3 7-10 1-7 2-11 5-11 3 0 4 4 5 11 1 7 3 10 7 10 4 0 7-5 8-13 1-9 3-17 5-22 2-6 4-11 4-18 0-10-7-17-16-17-5 0-9 2-12 5-3-3-7-5-12-5z',
+  molar:
+    'M18 22c0-8 6-12 14-12 6 0 10 3 18 3s12-3 18-3c8 0 14 4 14 12 0 10-4 18-6 26-2 10-2 22-6 30-3 6-8 6-10 0-2-8-3-16-10-16s-8 8-10 16c-2 6-7 6-10 0-4-8-4-20-6-30-2-8-6-16-6-26z',
+  canine: 'M50 6C60 24 80 32 78 54 76 68 70 74 68 90c-1 7-8 7-10-1L50 72l-8 17c-2 8-9 8-10 1-2-16-8-22-10-36C20 32 40 24 50 6z',
+} as const;
+type ToothKind = keyof typeof TOOTH_PATH;
+const TOOTH_OF: Record<Suit, ToothKind> = { circles: 'incisor', bars: 'molar', stars: 'canine' };
+
+function ToothPip({ suit, cx, cy }: { suit: Suit; cx: number; cy: number }): ReactNode {
+  return (
+    <path
+      data-tooth=""
+      d={TOOTH_PATH[TOOTH_OF[suit]]}
+      transform={`translate(${cx} ${cy}) scale(0.068) translate(-50 -50)`}
+      fill={TINT[suit]}
+      stroke={INK}
+      strokeWidth={5}
+      strokeLinejoin="round"
+    />
+  );
+}
+
 const text = (props: { x: number; y: number; size: number; fill: string; children: ReactNode }) => (
   <text x={props.x} y={props.y} fontSize={props.size} fill={props.fill} textAnchor="middle" fontWeight={700} fontFamily="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
     {props.children}
@@ -64,7 +89,90 @@ const text = (props: { x: number; y: number; size: number; fill: string; childre
 
 const WIND_ANGLE = { N: 0, E: 90, S: 180, W: 270 } as const;
 
+const STEEL = '#5b6573';
+
+/** The dental glyphs, drawn on the same 30 x 26 area as the classic ones; shapes are told apart by outline. */
+function DentalGlyph({ art }: { art: string }): ReactNode {
+  const kit = (node: ReactNode) => <g transform="translate(4.5 1.5)">{node}</g>;
+  switch (art) {
+    case 'd-mirror':
+      return (
+        <g stroke={INK} strokeLinecap="round">
+          <line x1={15} y1={14} x2={15} y2={25} strokeWidth={2.2} stroke={STEEL} />
+          <circle cx={15} cy={9} r={6.2} fill="#cfe6ee" strokeWidth={1.4} />
+          <path d="M11.5 6.5 q1.5 -2 4 -2.3" fill="none" stroke="#fff" strokeWidth={1.2} />
+        </g>
+      );
+    case 'd-probe':
+      return (
+        <g fill="none" stroke={INK} strokeLinecap="round" strokeLinejoin="round">
+          <line x1={6} y1={24} x2={18} y2={11} strokeWidth={3} stroke={STEEL} />
+          <path d="M18 11 L22 7 Q25 4.5 25.5 7.5 Q25.8 9.5 23.5 10" strokeWidth={1.4} />
+        </g>
+      );
+    case 'd-brush':
+      return kit(<Toothbrush size={21} />);
+    case 'd-floss':
+      return (
+        <g stroke={INK} strokeWidth={1.2}>
+          <rect x={7} y={5} width={16} height={14} rx={3} fill="#d9eef5" />
+          <line x1={9} y1={10} x2={21} y2={10} />
+          <line x1={9} y1={14} x2={21} y2={14} />
+          <path d="M23 12 Q27 14 24 19 Q22 22 26 24" fill="none" strokeLinecap="round" />
+        </g>
+      );
+    case 'd-syringe':
+      return (
+        <g transform="rotate(-40 15 14)" stroke={INK} strokeWidth={1.1} strokeLinejoin="round">
+          <rect x={7} y={10.5} width={12} height={7} rx={1.2} fill="#eef6f9" />
+          <rect x={10} y={10.5} width={5} height={7} fill="#7fc8dc" stroke="none" />
+          <line x1={19} y1={14} x2={26} y2={14} strokeWidth={1.4} />
+          <line x1={3} y1={14} x2={7} y2={14} strokeWidth={1.6} />
+          <line x1={3} y1={10} x2={3} y2={18} strokeWidth={1.8} strokeLinecap="round" />
+        </g>
+      );
+    case 'd-crown':
+      return kit(<GoldCrown size={21} />);
+    case 'd-drill':
+      return (
+        <g stroke={INK} strokeWidth={1.1} strokeLinejoin="round">
+          <path d="M4 7 H16 L21 14 H25 L25 17 H19 L14 10 H4 Z" fill="#b8c3cc" />
+          <path d="M25 14 L28.5 20 L24 17 Z" fill={STEEL} />
+        </g>
+      );
+    case 'd-smile':
+      return kit(<SmileTooth size={21} stroke={INK} fill="#fff" />);
+    case 'd-paste':
+      return (
+        <g stroke={INK} strokeWidth={1.2} strokeLinejoin="round">
+          <path d="M15 3 C12 9 7.5 13 7.5 17.5 a7.5 7.5 0 0 0 15 0 C22.5 13 18 9 15 3 z" fill="#e1f6ee" />
+          <path d="M8.5 17 q3.2 -2.2 6.5 0 t6.5 0" fill="none" stroke="#2f9e6d" strokeWidth={2} strokeLinecap="round" />
+        </g>
+      );
+    case 'd-germ':
+      return kit(<Germ size={21} />);
+    case 'd-xray':
+      return (
+        <g>
+          <rect x={5} y={3} width={20} height={21} rx={1.6} fill="#26323a" stroke={INK} strokeWidth={1.2} />
+          <path d="M9 18 q0 -8 3 -8 q1.5 0 3 2 q1.5 -2 3 -2 q3 0 3 8" fill="none" stroke="#e8f0f4" strokeWidth={1.4} strokeLinecap="round" />
+          <path d="M9 20.5 h12" stroke="#e8f0f4" strokeWidth={1.2} />
+        </g>
+      );
+    case 'd-rinse':
+      return (
+        <g stroke={INK} strokeWidth={1.2} strokeLinejoin="round">
+          <path d="M8 5 H22 L20.4 23 H9.6 Z" fill="#eef6f9" />
+          <path d="M8.9 12 q2.2 -2 4.2 0 t4.2 0 t4 0 L20.4 23 H9.6 Z" fill="#7fc8dc" />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
 function Glyph({ art, dir }: { art: string; dir?: Wind }): ReactNode {
+  if (art.startsWith('d-')) return <DentalGlyph art={art} />;
   switch (art) {
     case 'sun': {
       const c = ACCENT.sun;
@@ -154,40 +262,46 @@ function Glyph({ art, dir }: { art: string; dir?: Wind }): ReactNode {
   }
 }
 
-export type TileViewProps = { face: Face; lang: Lang; className?: string };
+export type TileViewProps = { face: Face; lang: Lang; className?: string; dental?: boolean };
 
 /** The face of one tile; the tile body (edge, outline, state) is drawn by the board. */
-export function TileView({ face, lang, className }: TileViewProps) {
-  const label = faceLabel(face, lang);
+export function TileView({ face, lang, className, dental = false }: TileViewProps) {
+  const label = faceLabel(face, lang, dental);
+  const art = faceArt(face, dental);
   let body: ReactNode;
   if (face.kind === 'suit') {
     const colour = TINT[face.suit];
     body = (
       <>
         {text({ x: 15, y: 15, size: 14, fill: colour, children: label })}
-        {PIPS[face.rank].map((cell) => (
-          <Pip key={cell} suit={face.suit} cx={PIP_X[cell % 3]!} cy={PIP_Y[Math.floor(cell / 3)]!} />
-        ))}
+        {PIPS[face.rank].map((cell) =>
+          dental ? (
+            <ToothPip key={cell} suit={face.suit} cx={PIP_X[cell % 3]!} cy={PIP_Y[Math.floor(cell / 3)]!} />
+          ) : (
+            <Pip key={cell} suit={face.suit} cx={PIP_X[cell % 3]!} cy={PIP_Y[Math.floor(cell / 3)]!} />
+          ),
+        )}
       </>
     );
-  } else if (face.kind === 'wind') {
+  } else if (face.kind === 'wind' && !dental) {
     body = (
       <>
         {text({ x: 15, y: 16.5, size: label.length > 1 ? 12.5 : 15.5, fill: ACCENT.wind, children: label })}
-        <Glyph art={faceArt(face)} dir={face.dir} />
+        <Glyph art={art} dir={face.dir} />
       </>
     );
   } else {
-    const accent = face.kind === 'dragon' ? ACCENT[face.which] : face.kind === 'flower' ? ACCENT.flower : ACCENT.season;
+    const accent = dental ? INK : face.kind === 'dragon' ? ACCENT[face.which] : face.kind === 'flower' ? ACCENT.flower : face.kind === 'season' ? ACCENT.season : ACCENT.wind;
+    const size = face.kind === 'flower' || face.kind === 'season' ? 11 : label.length > 5 ? Math.max(5.4, 7.6 - (label.length - 5) * 0.5) : 7.6;
     body = (
       <>
-        <Glyph art={faceArt(face)} />
-        {text({ x: 15, y: 35, size: face.kind === 'dragon' ? 7.6 : 11, fill: accent, children: label })}
+        <Glyph art={art} />
+        {text({ x: 15, y: 35, size, fill: accent, children: label })}
       </>
     );
   }
   return (
-    <svg className={className} viewBox="0 0 30 39" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" data-art={faceArt(face)}>
+    <svg className={className} viewBox="0 0 30 39" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" data-art={art}>
       <g color={INK}>{body}</g>
     </svg>
   );
