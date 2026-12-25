@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { GoldCrown, Germ, SmileTooth, Toothbrush, type Lang } from '../arcade';
 import type { Face, Rank, Suit, Wind } from '../logic/tiles';
 import { faceArt, faceLabel } from './faces';
+import { TOOTH_PATH, type ToothKind } from './teeth';
 
 /**
  * The art of one tile face, an SVG drawn on a 30 x 39 grid. Everything is our own: round, bar and star pips for
@@ -56,15 +57,6 @@ function Pip({ suit, cx, cy }: { suit: Suit; cx: number; cy: number }): ReactNod
   return <polygon points={star(cx, cy, 3.3, 1.4)} fill={c} />;
 }
 
-/** Tooth outlines on a 100 x 100 box (the pip is scaled and centred): a rooted incisor, a wide molar, a pointed canine. */
-const TOOTH_PATH = {
-  incisor:
-    'M30 14c-9 0-16 7-16 17 0 7 2 12 4 18 2 5 4 13 5 22 1 8 4 13 8 13 4 0 6-3 7-10 1-7 2-11 5-11 3 0 4 4 5 11 1 7 3 10 7 10 4 0 7-5 8-13 1-9 3-17 5-22 2-6 4-11 4-18 0-10-7-17-16-17-5 0-9 2-12 5-3-3-7-5-12-5z',
-  molar:
-    'M18 22c0-8 6-12 14-12 6 0 10 3 18 3s12-3 18-3c8 0 14 4 14 12 0 10-4 18-6 26-2 10-2 22-6 30-3 6-8 6-10 0-2-8-3-16-10-16s-8 8-10 16c-2 6-7 6-10 0-4-8-4-20-6-30-2-8-6-16-6-26z',
-  canine: 'M50 6C60 24 80 32 78 54 76 68 70 74 68 90c-1 7-8 7-10-1L50 72l-8 17c-2 8-9 8-10 1-2-16-8-22-10-36C20 32 40 24 50 6z',
-} as const;
-type ToothKind = keyof typeof TOOTH_PATH;
 const TOOTH_OF: Record<Suit, ToothKind> = { circles: 'incisor', bars: 'molar', stars: 'canine' };
 
 function ToothPip({ suit, cx, cy }: { suit: Suit; cx: number; cy: number }): ReactNode {
@@ -72,7 +64,7 @@ function ToothPip({ suit, cx, cy }: { suit: Suit; cx: number; cy: number }): Rea
     <path
       data-tooth=""
       d={TOOTH_PATH[TOOTH_OF[suit]]}
-      transform={`translate(${cx} ${cy}) scale(0.068) translate(-50 -50)`}
+      transform={`translate(${cx} ${cy}) scale(0.072) translate(-50 -50)`}
       fill={TINT[suit]}
       stroke={INK}
       strokeWidth={5}

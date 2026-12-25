@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { FULL_SET, faceId } from '../logic/tiles';
+import { pathBox, TOOTH_PATH } from './teeth';
 import { TileView } from './TileView';
 
 const kinds = [...new Map(FULL_SET.map((f) => [faceId(f), f])).values()];
@@ -79,6 +80,23 @@ describe('TileView', () => {
       });
       expect(new Set(shapes).size).toBe(3);
       expect(svgOf({ kind: 'suit', suit: 'bars', rank: 9 }, 'en', true).querySelectorAll('path[data-tooth]')).toHaveLength(9);
+    });
+
+    it('the three tooth silhouettes differ in real geometry, not only in key or colour', () => {
+      const ratio = (k: keyof typeof TOOTH_PATH) => {
+        const { w, h } = pathBox(TOOTH_PATH[k]);
+        return w / h;
+      };
+      const r = { incisor: ratio('incisor'), molar: ratio('molar'), canine: ratio('canine') };
+      const pairs: [keyof typeof r, keyof typeof r][] = [['incisor', 'molar'], ['incisor', 'canine'], ['molar', 'canine']];
+      for (const [a, b] of pairs) expect(Math.abs(r[a] - r[b]) / Math.max(r[a], r[b]), `${a} vs ${b}`).toBeGreaterThanOrEqual(0.25);
+      expect(new Set(Object.values(TOOTH_PATH)).size).toBe(3);
+      // The pip is drawn at the same scale for every suit and fits its grid cell (7 x 6.5 units).
+      for (const k of ['incisor', 'molar', 'canine'] as const) {
+        const { w, h } = pathBox(TOOTH_PATH[k]);
+        expect(w * 0.072).toBeLessThanOrEqual(7);
+        expect(h * 0.072).toBeLessThanOrEqual(7);
+      }
     });
 
     it('no circles, bars or stars from the classic skin remain on a tooth suit', () => {
