@@ -82,11 +82,11 @@ function reducer(state: PlayState, action: Action): PlayState {
   }
 }
 
-/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. */
+/** Elements that answer Space / Enter themselves; the global hotkeys leave them alone. A disabled button answers nothing. */
 function handlesActivationKeys(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
   if (!el || typeof el.tagName !== 'string') return false;
-  return el.tagName === 'BUTTON' || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
+  return (el.tagName === 'BUTTON' && !(el as HTMLButtonElement).disabled) || el.tagName === 'SUMMARY' || (el.tagName === 'A' && el.hasAttribute('href'));
 }
 
 /**
@@ -613,7 +613,7 @@ export function MahjongGame(props: ArcadeGameProps = {}) {
 
           <section className="arc-panel">
             <h2 className="arc-panel__title">{t('panelLayout')}</h2>
-            <Setup layout={play.layoutId} onChange={changeLayout} />
+            <Setup layout={play.layoutId} onChange={changeLayout} disabled={pending !== null} />
             {dental && <p className={styles.note}>{t('noteDental')}</p>}
             <p className={styles.note}>{t('noteScore', { par: formatClock(layout.par), hint: COSTS.hint, shuffle: COSTS.shuffle, max: num(MAX_SCORE) })}</p>
           </section>
