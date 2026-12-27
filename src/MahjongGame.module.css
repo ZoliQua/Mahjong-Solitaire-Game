@@ -323,9 +323,17 @@
   }
 }
 
+/*
+ * Phones: the felt runs from edge to edge of the screen (no side border, a thin padding), so the tiles get every
+ * pixel of the width. The board still scales as one piece, so the layer offsets and tile edges stay the same.
+ */
 @media (max-width: 480px) {
-  .boardWrap {
-    padding: 6px 4px 8px;
+  .boardCol .boardWrap {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding: 6px 2px 8px;
+    border-width: 2px 0;
+    border-radius: 0;
   }
 }
 
