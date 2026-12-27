@@ -24,6 +24,8 @@ All notable changes to this project are documented here. The format follows
 - Saves whose tile ids do not match their positions are rejected.
 - Wording: German dental diagram ("Zahnsteine" meant tartar), Hungarian goal, board label and flat-layout wording, and a pass
   over the Hungarian and German texts.
+- Vendored kit (`src/arcade/`) updated: on phones (up to 640 px) a long stat label wraps to two lines and its column widens to
+  fit it, instead of being cut off with an ellipsis; the German “best” label is “Rekord” (“Bestwert” was cut off at 375 px).
 
 ## [1.0.0] - 2026-12-25
 
