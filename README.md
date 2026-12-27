@@ -138,11 +138,12 @@ Tap a free tile, then its twin. **Full screen** in the Game panel hides everythi
 − 30 per hint, − 100 per shuffle
 ```
 
-The score is kept between 0 and 3 000 (the arcade-wide cap for Mahjong). **Finish** ends the game after an in-page confirm (outcome
+A perfect game (cleared within par, no hints or shuffles) pays 20 points per tile: 2 880 on Turtle and Pyramid, 1 280 on Bridge.
+The score is kept between 0 and 3 000 (the arcade-wide cap for Mahjong, above any real result). **Finish** ends the game after an in-page confirm (outcome
 `finished`); the pairs taken stay, minus the costs. The par time is 2.5 s per tile of the layout. Each layout also keeps its own best
 (`arcade.mahjong.best`).
 
-The stat strip shows **Score**, **Best** (of the layout), **Tiles** left, **Moves** (free matching pairs) and **Time**. Every finished
+The stat strip shows **Score**, **Best** (of the layout), **Tiles** left, **Open pairs** (free matching pairs you can take right now) and **Time**. Every finished
 game is recorded by the kit under `arcade.stats.mahjong`.
 
 ## 💾 Autosave & resume

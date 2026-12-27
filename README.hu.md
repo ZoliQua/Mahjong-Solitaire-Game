@@ -2,7 +2,7 @@
 
 [English](README.md) · [Deutsch](README.de.md) · **Magyar**
 
-Típusbiztos Mahjong pasziánsz **React 18**, **Vite** és **TypeScript** alapokon: told le a 144 lapból álló, egymásra rakott tornyot úgy,
+Típusbiztos Mahjong pasziánsz **React 18**, **Vite** és **TypeScript** alapokon: bontsd le a legfeljebb 144 lapból álló, egymásra rakott elrendezést úgy,
 hogy a szabad, egyező lapokat párosával leveszed. Öt elrendezés, minden leosztás megoldható, tipp, visszavonás és egy keverés, amely soha
 nem hagy holtpontot. Minden lap alakjával és számával különbözik, nem csupán a színével. Önállóan is fut, **és** a
 **[Zoltan's Arcade](https://github.com/ZoliQua/Arcade-Game-Center)** egyik játéka.
@@ -139,11 +139,12 @@ tartalmaz egy *Mobilon* részt.
 − 30 egy tippért, − 100 egy keverésért
 ```
 
-A pontszám 0 és 3 000 között marad (a Mahjong arcade-szintű plafonja). A **Befejezés** az oldalon megjelenő megerősítés után vet véget
+Egy hibátlan játszma (alapidőn belül, tipp és keverés nélkül) laponként 20 pontot ér: a Teknősön és a Piramison 2 880-at, a Hídon
+1 280-at. A pontszám 0 és 3 000 között marad (a Mahjong arcade-szintű plafonja, minden valós eredmény felett). A **Befejezés** az oldalon megjelenő megerősítés után vet véget
 a játéknak (kimenet: `finished`); a levett párok pontjai megmaradnak, levonva a költségeket. Az alapidő laponként 2,5 mp. Minden
 elrendezésnek külön rekordja is van (`arcade.mahjong.best`).
 
-A statisztikasáv a **Pont**, a **Rekord** (az elrendezésé), a hátralévő **Lapok**, a **Lépések** (szabad egyező párok) és az **Idő**
+A statisztikasáv a **Pont**, a **Rekord** (az elrendezésé), a hátralévő **Lapok**, a **Szabad pár** (az éppen levehető, egyező párok száma) és az **Idő**
 értékét mutatja. Minden befejezett játékot a készlet rögzít az `arcade.stats.mahjong` kulcs alatt.
 
 ## 💾 Automatikus mentés és folytatás

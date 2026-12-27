@@ -307,6 +307,22 @@
   }
 }
 
+/*
+ * Phone stat strip: the kit gives every label one line in equal columns; here a two-word label ("Open pairs")
+ * may wrap between its words instead of being cut off, and the values stay level at the bottom of each box.
+ */
+@media (max-width: 640px) {
+  .game :global(.arc-stat) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .game :global(.arc-stat dt) {
+    white-space: normal;
+    line-height: 1.15;
+  }
+}
+
 @media (max-width: 480px) {
   .boardWrap {
     padding: 6px 4px 8px;

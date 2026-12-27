@@ -139,11 +139,12 @@ einen Abschnitt *Am Handy*.
 − 30 pro Tipp, − 100 pro Mischen
 ```
 
-Die Punktzahl bleibt zwischen 0 und 3 000 (die Arcade-Obergrenze für Mahjong). **Beenden** beendet das Spiel nach einer Bestätigung auf der
+Ein perfektes Spiel (innerhalb der Richtzeit, ohne Tipps und Mischen) bringt 20 Punkte pro Stein: 2 880 auf Schildkröte und Pyramide,
+1 280 auf der Brücke. Die Punktzahl bleibt zwischen 0 und 3 000 (die Arcade-Obergrenze für Mahjong, über jedem echten Ergebnis). **Beenden** beendet das Spiel nach einer Bestätigung auf der
 Seite (Ergebnis `finished`); die Punkte der genommenen Paare bleiben, abzüglich der Kosten. Die Richtzeit beträgt 2,5 s pro Stein.
 Jedes Layout hat außerdem seinen eigenen Bestwert (`arcade.mahjong.best`).
 
-Die Statistikleiste zeigt **Punkte**, **Bestwert** (des Layouts), verbleibende **Steine**, **Züge** (freie passende Paare) und **Zeit**.
+Die Statistikleiste zeigt **Punkte**, **Rekord** (des Layouts), verbleibende **Steine**, **Freie Paare** (gleiche Paare, die gerade genommen werden können) und **Zeit**.
 Jedes beendete Spiel wird vom Kit unter `arcade.stats.mahjong` erfasst.
 
 ## 💾 Automatisches Speichern und Fortsetzen
