@@ -73,7 +73,7 @@ Jedes Spiel ist ein eigenständiges Repository, das sich auch in das Portal einf
 - 📖 **Regeln**-Button: Ziel (mit einem Diagramm eines freien und eines blockierten Steins), Spielweise, Regeln, Wertung mit allen Zahlen, Zahnmodus und am Handy die Touch-Bedienung
 - 🏁 **Vorzeitig beenden**: beendet das Spiel nach einer Bestätigung und wertet die angezeigten Punkte (auch 0)
 - ⛶ **Vollbild**: Das Spiel füllt den Bildschirm (auf dem iPhone ein Vollbild-Layout; Teilen → Zum Home-Bildschirm blendet die Browserleisten aus)
-- 🏆 **Einheitliche Arcade-Wertung** mit dem Portal, dazu ein **Bestwert pro Layout**
+- 🏆 **Einheitliche Arcade-Wertung** mit dem Portal, dazu ein **Rekord pro Layout**
 - ⏸️ **Pause** (P / Esc, oder automatisch bei verborgenem Tab) hält das Spiel an, verdeckt die Steine und stoppt die Uhr
 - 💾 **Automatisches Speichern und Fortsetzen**: Die Stellung übersteht Neuladen und Schließen des Tabs
 - 🌗 **Dunkles / helles Thema** wie in allen Arcade-Spielen (Taste **T**)
@@ -142,7 +142,7 @@ einen Abschnitt *Am Handy*.
 Ein perfektes Spiel (innerhalb der Richtzeit, ohne Tipps und Mischen) bringt 20 Punkte pro Stein: 2 880 auf Schildkröte und Pyramide,
 1 280 auf der Brücke. Die Punktzahl bleibt zwischen 0 und 3 000 (die Arcade-Obergrenze für Mahjong, über jedem echten Ergebnis). **Beenden** beendet das Spiel nach einer Bestätigung auf der
 Seite (Ergebnis `finished`); die Punkte der genommenen Paare bleiben, abzüglich der Kosten. Die Richtzeit beträgt 2,5 s pro Stein.
-Jedes Layout hat außerdem seinen eigenen Bestwert (`arcade.mahjong.best`).
+Jedes Layout hat außerdem seinen eigenen Rekord (`arcade.mahjong.best`).
 
 Die Statistikleiste zeigt **Punkte**, **Rekord** (des Layouts), verbleibende **Steine**, **Freie Paare** (gleiche Paare, die gerade genommen werden können) und **Zeit**.
 Jedes beendete Spiel wird vom Kit unter `arcade.stats.mahjong` erfasst.
@@ -199,7 +199,7 @@ src/
     deal.ts rng.ts        lösbare Verteilungen (Rückwärtsspiel), Mischen, Löser; Zufallszahlen mit Startwert
     play.ts               PlayState: Auswahl, Zurücknehmen, Tipp, Mischen, movesLeft, cleared
     scoring.ts            mahjongScore, COSTS, MAX_SCORE
-    session.ts best.ts    Form des Speicherstands und sein strenger Prüfer; Bestwert pro Layout
+    session.ts best.ts    Form des Speicherstands und sein strenger Prüfer; Rekord pro Layout
     focus.ts              Tastaturbewegung über die freien Steine
   components/             Board, TileView (SVG-Steinbild), faces (Form / Beschriftung / Name je Skin), Setup, DentalToggle
   rules.tsx               Abschnitte des Regeln-Dialogs und das Diagramm freier / blockierter Stein (Zahlen aus den Wertungskonstanten)

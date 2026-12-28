@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [1.0.1] - 2026-12-27
+## [1.0.1] - 2026-12-28
 
 ### Fixed
 - A picked tile that was also a hint looked unchanged: the hint's dashed outline and pulse overrode the selected outline and
@@ -15,11 +15,14 @@ All notable changes to this project are documented here. The format follows
 - A shuffle that had to lower the top layer could leave a tile floating over an empty spot. Lowered tiles now only land on
   spots that are fully supported by the layer below (or drop further, down to the floor).
 - Enter did not confirm "Start over?" when it was opened with the keyboard from a layout button: the layout buttons are now
-  locked while the card waits, like the New game button.
+  locked while the card waits, like the New game button. Because the button that opened the card is locked, its focus fell
+  to the page: the card's "Start over" button now takes the focus, and Cancel (or Esc) gives it back to the layout or New game
+  button that opened it.
 - The score texts said "up to 3000 points"; they now state the real maximum (20 points per tile: 2,880 on Turtle and Pyramid,
   1,280 on Bridge). The 3000 portal cap is unchanged.
 - The "Moves" stat (free matching pairs right now) read like moves made: it is now "Open pairs" / "Szabad pár" / "Freie Paare",
-  and the German "Bestwert" label, cut off on phones, is "Rekord". No stat label is cut off at 375 px.
+  and the German "Bestwert" label, cut off on phones, is "Rekord". No stat label is cut off at 375 px. The German result texts,
+  rules and README say "Rekord" too, as the stat does (they still said "Bestwert").
 - Phones: the felt runs edge to edge, so Turtle tiles are about 23 px wide at 375 px instead of 21 px, with no horizontal scroll.
 - Saves whose tile ids do not match their positions are rejected.
 - Wording: German dental diagram ("Zahnsteine" meant tartar), Hungarian goal, board label and flat-layout wording, and a pass
